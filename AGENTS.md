@@ -10,11 +10,16 @@ Repositori ini **hanya boleh diakses oleh Vendor / Platform Super Admin** (pemil
 3. **Pemisahan Kustomisasi Logo vs Fitur:**
    - **Vendor (`portalvendor`):** Mengontrol fitur ON/OFF, masa aktif langganan, batas kuota/pelanggan, dan warna tema default per tenant.
    - **Admin ISP (`portalnoc`):** Hanya boleh mengunggah/mengubah **Logo & Nama Brand** di instancenya sendiri.
-4. **Zero ISP Network Credentials:** `portalvendor` tidak menyimpan password router MikroTik, IP privat ONT, atau data lalu lintas mentah pelanggan ISP. Data tersebut tetap terisolasi di Data Plane masing-masing ISP.
+4. **Zero ISP Network Credentials & SSH Secrets:** `portalvendor` tidak menyimpan password router MikroTik, IP privat ONT, data lalu lintas mentah pelanggan ISP, maupun **password/private key SSH VPS**. Metadata deployment yang dicatat hanya sebatas URL repo, branch, host/IP VPS, user & port SSH, serta path folder deployment untuk memudahkan maintenance.
 
-## 3. Dokumen Rujukan
-- [README.md](README.md) — Ringkasan ekosistem 3-repo.
-- [PRODUCT.md](PRODUCT.md) — Ruang lingkup fitur dan persona pengguna.
-- [DECISIONS.md](DECISIONS.md) — Architecture Decision Records (ADR).
-- [docs/architecture.md](docs/architecture.md) — Kontrak API policy, alur sinkronisasi, dan arsitektur driver ISP.
-- [PROGRESS.md](PROGRESS.md) — Status sesi dan langkah pengembangan berikutnya.
+## 3. Protokol Sinkronisasi Dokumentasi Lintas-Repo
+- **Master Contract:** [ECOSYSTEM_SYNC.md](ECOSYSTEM_SYNC.md) di repositori ini adalah sumber kebenaran utama untuk peta port, *feature keys*, kontrak *Signed Policy*, skema database, dan pembagian Tahap 1-3.
+- **Wajib Sinkron 3 Repo:** Setiap kali ada perubahan kontrak atau arsitektur lintas-repo di `portalvendor`, `portalnoc`, atau `portalpelanggan`, perbarui `ECOSYSTEM_SYNC.md` dan `PROGRESS.md` di ketiga repositori pada sesi yang sama.
+
+## 4. Dokumen Rujukan
+- [ECOSYSTEM_SYNC.md](ECOSYSTEM_SYNC.md) : Master contract, peta port (`:9000`/`:5175`), dan checklist integrasi 3 repo.
+- [README.md](README.md) : Ringkasan ekosistem 3-repo.
+- [PRODUCT.md](PRODUCT.md) : Ruang lingkup fitur dan persona pengguna.
+- [DECISIONS.md](DECISIONS.md) : Architecture Decision Records (ADR).
+- [docs/architecture.md](docs/architecture.md) : Kontrak API policy, alur sinkronisasi, dan arsitektur driver ISP.
+- [PROGRESS.md](PROGRESS.md) : Status sesi dan langkah pengembangan berikutnya.

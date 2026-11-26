@@ -6,20 +6,24 @@ Dokumen ini menjelaskan bagaimana **`portalvendor`**, **`portalnoc`**, dan **`po
 
 ## 1. Diagram Relasi 3 Repositori
 
+> Acuan kontrak lengkap, pemetaan port terpisah, dan daftar refaktor fitur statik Tahap 2 tercatat di [ECOSYSTEM_SYNC.md](../ECOSYSTEM_SYNC.md).
+
 ```text
                   +--------------------------------------------------+
-                  |             PORTALVENDOR (Control Plane)         |
-                  |  - Tenant ISP Registry & Subscription Status     |
-                  |  - Feature Flag Matrix (portalnoc & pelanggan)   |
-                  |  - Theme/Color Config & Signed Policy Issuer     |
+                  |        PORTALVENDOR (Control Plane :9000/:5175)  |
+                  |  - Login Super Admin Vendor (Gerbang Depan)      |
+                  |  - Tenant ISP Registry & Deployment Notes        |
+                  |    (Repo Git, Host VPS, SSH User/Port, Folder)   |
+                  |  - Feature Flag Matrix & Theme Color Config      |
+                  |  - Ed25519 Signed Policy Issuer                  |
                   +-------------------+------------------------------+
                                       |
-             Signed Policy JSON (HMAC/Ed25519 + TTL Cache)
+             Signed Policy JSON (Ed25519 + key_id + TTL Cache)
                    +------------------+------------------+
                    |                                     |
                    v                                     v
 +-----------------------------------+   +-----------------------------------+
-|      PORTALNOC (Data Plane)       |   |   PORTALPELANGGAN (Data Plane)    |
+|  PORTALNOC (Data Plane :7890)     |   | PORTALPELANGGAN (Data Plane :8001)|
 |  - Feature Guard Middleware       |   |  - Feature Guard Middleware       |
 |  - Upload Logo Lokal (Admin ISP)  |   |  - Dynamic Theme & Logo Loader    |
 |  - Driver Registry Modem ISP      |   |  - Driver/ONT & Network Bill API  |
@@ -79,9 +83,10 @@ Contoh struktur payload bertanda tangan yang diterbitkan oleh `portalvendor` unt
     "accent_color": "#0EA5E9"
   },
   "allow_local_logo_override": true,
+  "key_id": "kid-2026-01",
   "issued_at": "2026-11-26T15:30:00+07:00",
   "expires_at": "2026-11-27T15:30:00+07:00",
-  "signature": "<HMAC-SHA256 / Ed25519 signature>"
+  "signature": "<Ed25519 base64 signature>"
 }
 ```
 

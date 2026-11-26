@@ -16,5 +16,17 @@
 - **Status:** Diterima
 - **Konteks:** Mencegah klien ISP menyalakan sendiri fitur berbayar yang belum dibeli, namun tetap memberi fleksibilitas identitas perusahaan.
 - **Keputusan:**
-  - **Fitur ON/OFF & Warna/Tema:** Dikelola eksklusif oleh Vendor melalui `portalvendor` dan diverifikasi tanda tangan kriptografisnya di backend `portalnoc` & `portalpelanggan`.
+  - **Fitur ON/OFF & Warna/Tema:** Dikelola eksklusif oleh Vendor melalui `portalvendor` dan diverifikasi tanda tangan kriptografisnya (`Ed25519`) di backend `portalnoc` & `portalpelanggan`.
   - **Logo & Nama Brand Lokal:** Boleh diunggah/diubah langsung oleh Admin ISP di instance lokal mereka.
+
+## ADR-004: Isolasi Blok Port (`:9000` / `:5175`) & Metadata Maintenance Tanpa Kredensial SSH
+- **Status:** Diterima
+- **Konteks:** `portalnoc` memakai port `:7890/:7891` dan `portalpelanggan` memakai `:8001/:7891`. Selain itu, tiap ISP bisa memiliki repo Git, cabang kode, VPS, dan folder deployment berbeda akibat perbedaan modem dan VPN.
+- **Keputusan:**
+  - Menetapkan port default terpisah untuk `portalvendor`: Backend FastAPI **`:9000`**, Frontend Vite **`:5175`**, dan Database **`portalvendor`** (tetap dapat diubah via `.env`).
+  - Menyediakan tabel `deployment_tenant` untuk mencatat metadata **Repo, Branch, Host VPS, User & Port SSH, dan Path Folder VPS** guna mempermudah maintenance, dengan larangan mutlak menyimpan password atau private key SSH.
+
+## ADR-005: Protokol Sinkronisasi Dokumentasi Lintas-Repo (`ECOSYSTEM_SYNC.md`)
+- **Status:** Diterima
+- **Konteks:** Perubahan spesifikasi di satu repo berisiko membuat dua repo lainnya tertinggal (*stale docs*).
+- **Keputusan:** Menempatkan `ECOSYSTEM_SYNC.md` yang identik di root ketiga repo (`portalvendor` sebagai Master Contract) dan mewajibkan pembaruan sinkron di ketiganya setiap kali ada perubahan kontrak atau milestone.
