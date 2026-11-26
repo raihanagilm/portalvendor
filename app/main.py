@@ -108,4 +108,5 @@ if __name__ == "__main__":
 
     logging.basicConfig(level=logging.INFO)
     port = find_available_port(settings.APP_PORT)
-    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=False)
+    is_dev = str(settings.APP_ENV).lower().strip() != "production"
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=is_dev)
