@@ -25,7 +25,7 @@ def _clean_http_url(value: Optional[str]) -> Optional[str]:
 
 class LoginRequest(BaseModel):
     username: str = Field(..., min_length=2, max_length=80)
-    password: str = Field(..., min_length=4, max_length=128)
+    password: str = Field(..., min_length=1, max_length=128)
 
 
 class DeploymentInput(BaseModel):

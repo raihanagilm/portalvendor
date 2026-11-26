@@ -43,24 +43,34 @@ class LoginRateLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         path = request.url.path.rstrip("/")
-        if request.method == "POST" and path.endswith("/api/auth/login"):
-            client_ip = get_trusted_client_ip(request)
-            now = time.time()
-            self._cleanup_old_entries(now)
+        is_login = request.method == "POST" and path.endswith("/api/auth/login")
+        if not is_login or self.max_attempts <= 0 or self.window_seconds <= 0:
+            return await call_next(request)
 
-            threshold = now - self.window_seconds
-            recent = [t for t in self.attempts[client_ip] if t > threshold]
-            self.attempts[client_ip] = recent
+        client_ip = get_trusted_client_ip(request)
+        now = time.time()
+        self._cleanup_old_entries(now)
 
-            if len(recent) >= self.max_attempts:
-                return JSONResponse(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    content={
-                        "ok": False,
-                        "detail": "Terlalu banyak percobaan login. Tunggu 1 menit sebelum mencoba lagi.",
-                    },
-                    headers={"Retry-After": str(self.window_seconds)},
-                )
-            self.attempts[client_ip].append(now)
+        threshold = now - self.window_seconds
+        recent = [t for t in self.attempts[client_ip] if t > threshold]
+        self.attempts[client_ip] = recent
 
-        return await call_next(request)
+        if len(recent) >= self.max_attempts:
+            return JSONResponse(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                content={
+                    "ok": False,
+                    "detail": (
+                        f"Terlalu banyak percobaan login gagal. "
+                        f"Tunggu {self.window_seconds} detik sebelum mencoba lagi."
+                    ),
+                },
+                headers={"Retry-After": str(self.window_seconds)},
+            )
+
+        response = await call_next(request)
+        if response.status_code < 400:
+            self.attempts.pop(client_ip, None)
+        else:
+            self.attempts[client_ip].append(time.time())
+        return response

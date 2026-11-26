@@ -1,4 +1,15 @@
-const REQUEST_TIMEOUT_MS = 10000
+const REQUEST_TIMEOUT_MS = Number(import.meta.env.VITE_REQUEST_TIMEOUT_MS || 10000)
+
+function extractErrorMessage(data, status) {
+  if (typeof data?.detail === 'string' && data.detail.trim()) {
+    return data.detail
+  }
+  if (Array.isArray(data?.detail) && data.detail.length > 0) {
+    const first = data.detail[0]
+    return first?.msg || 'Data input tidak valid.'
+  }
+  return `Permintaan gagal (HTTP ${status})`
+}
 
 async function request(path, options = {}) {
   const controller = new AbortController()
@@ -17,8 +28,7 @@ async function request(path, options = {}) {
 
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
-      const msg = data?.detail || `Permintaan gagal (HTTP ${res.status})`
-      const err = new Error(typeof msg === 'string' ? msg : 'Data input tidak valid.')
+      const err = new Error(extractErrorMessage(data, res.status))
       err.status = res.status
       throw err
     }

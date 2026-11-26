@@ -226,3 +226,60 @@ def test_tenant_crud_deployments_feature_toggle_and_signed_policy_sync(api_clien
     del_res = api_client.delete("/api/tenants/isp-nusantara")
     assert del_res.status_code == 200
     assert api_client.get("/api/tenants/isp-nusantara").status_code == 404
+
+
+def test_short_password_dev_sync_and_rate_limiter_reset(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "ED25519_PRIVATE_KEY_PATH", str(tmp_path / "priv.pem"))
+    monkeypatch.setattr(settings, "ED25519_PUBLIC_KEY_PATH", str(tmp_path / "pub.pem"))
+    monkeypatch.setattr(settings, "APP_ENV", "development")
+    monkeypatch.setattr(settings, "VENDOR_INITIAL_USERNAME", "vendoradmin")
+    monkeypatch.setattr(settings, "VENDOR_INITIAL_PASSWORD", "123")
+    monkeypatch.setattr(settings, "LOGIN_RATE_LIMIT_MAX_ATTEMPTS", 2)
+    monkeypatch.setattr(settings, "LOGIN_RATE_LIMIT_WINDOW_SECONDS", 60)
+
+    test_url = (
+        f"mysql+pymysql://{settings.DB_USER}:{settings.DB_PASSWORD}"
+        f"@{settings.DB_HOST}:{settings.DB_PORT}/{TEST_DB_NAME}?charset=utf8mb4"
+    )
+    engine = create_engine(test_url, pool_pre_ping=True)
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    SessionLocalTest = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+    db = SessionLocalTest()
+    try:
+        seed_vendor_user(db, initial_password="oldpassword")
+        # Panggil ulang tanpa override agar memakai settings.VENDOR_INITIAL_PASSWORD ("123")
+        synced = seed_vendor_user(db)
+        assert synced.username == "vendoradmin"
+    finally:
+        db.close()
+
+    limited_app = create_app(init_db_on_startup=False)
+
+    def _override():
+        s = SessionLocalTest()
+        try:
+            yield s
+        finally:
+            s.close()
+
+    limited_app.dependency_overrides[get_db] = _override
+    with TestClient(limited_app) as client:
+        # Percobaan gagal 1 & 2 dihitung, ke-3 harus diblokir HTTP 429
+        assert client.post("/api/auth/login", json={"username": "vendoradmin", "password": "bad"}).status_code == 401
+        assert client.post("/api/auth/login", json={"username": "vendoradmin", "password": "bad"}).status_code == 401
+        blocked = client.post("/api/auth/login", json={"username": "vendoradmin", "password": "123"})
+        assert blocked.status_code == 429
+        assert "60 detik" in blocked.json()["detail"]
+
+        # Uji reset counter ketika login berhasil pada batas ulang
+        monkeypatch.setattr(settings, "LOGIN_RATE_LIMIT_MAX_ATTEMPTS", 5)
+        fresh_app = create_app(init_db_on_startup=False)
+        fresh_app.dependency_overrides[get_db] = _override
+        with TestClient(fresh_app) as ok_client:
+            assert ok_client.post("/api/auth/login", json={"username": "vendoradmin", "password": "bad"}).status_code == 401
+            ok_res = ok_client.post("/api/auth/login", json={"username": "vendoradmin", "password": "123"})
+            assert ok_res.status_code == 200
+            assert ok_res.json()["ok"] is True
+    engine.dispose()

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine, ensure_mysql_database_exists
-from app.core.security import generate_sync_token, get_password_hash
+from app.core.security import generate_sync_token, get_password_hash, verify_password
 from app.Models.models import (
     DeploymentTenant,
     FiturTenant,
@@ -44,10 +44,19 @@ def seed_vendor_user(db: Session, initial_password: str | None = None) -> Penggu
     existing = db.query(PenggunaVendor).filter(
         PenggunaVendor.username == settings.VENDOR_INITIAL_USERNAME
     ).first()
+    pwd_override = (initial_password or settings.VENDOR_INITIAL_PASSWORD or "").strip()
     if existing:
+        # Di mode development, sinkronkan perubahan VENDOR_INITIAL_PASSWORD dari .env agar login lokal tetap selaras
+        is_prod = str(settings.APP_ENV).lower().strip() == "production"
+        if not is_prod and pwd_override and not verify_password(pwd_override, existing.password_hash):
+            existing.password_hash = get_password_hash(pwd_override)
+            existing.nama_lengkap = settings.VENDOR_INITIAL_NAME
+            existing.is_active = True
+            db.commit()
+            db.refresh(existing)
         return existing
 
-    pwd = (initial_password or settings.VENDOR_INITIAL_PASSWORD or "").strip()
+    pwd = pwd_override
     if not pwd:
         if str(settings.APP_ENV).lower().strip() == "production":
             raise RuntimeError(

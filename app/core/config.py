@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     ED25519_PRIVATE_KEY_PATH: str = "data/keys/ed25519_private.pem"
     ED25519_PUBLIC_KEY_PATH: str = "data/keys/ed25519_public.pem"
     POLICY_TTL_HOURS: int = 24
+    SESSION_MAX_AGE_DAYS: int = 14
+    LOGIN_RATE_LIMIT_MAX_ATTEMPTS: int = 10
+    LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = 60
 
     model_config = SettingsConfigDict(
         env_file=".env",

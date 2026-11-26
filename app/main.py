@@ -55,7 +55,11 @@ def create_app(init_db_on_startup: bool = True) -> FastAPI:
     )
 
     application.add_middleware(SecurityHeadersMiddleware)
-    application.add_middleware(LoginRateLimitMiddleware, max_attempts=10, window_seconds=60)
+    application.add_middleware(
+        LoginRateLimitMiddleware,
+        max_attempts=settings.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
+        window_seconds=settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+    )
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,

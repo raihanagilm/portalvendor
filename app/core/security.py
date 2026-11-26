@@ -12,7 +12,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from app.core.config import settings
 
 SESSION_COOKIE_NAME = "portalvendor_session"
-MAX_SESSION_AGE = 86400 * 14
+MAX_SESSION_AGE = max(1, settings.SESSION_MAX_AGE_DAYS) * 86400
 _TOKEN_TYPE = "vendor_super_admin"
 
 _serializer = URLSafeTimedSerializer(
