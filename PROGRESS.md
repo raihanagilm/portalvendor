@@ -1,8 +1,9 @@
 # PROGRESS.md — PortalVendor
 
 ## Current State
-- Status: Dokumentasi arsitektur & Master Contract lintas-repo (`ECOSYSTEM_SYNC.md`) tersinkronisasi di ketiga repositori (`portalvendor`, `portalnoc`, `portalpelanggan`).
-- Implementasi kode aplikasi `portalvendor`: Siap dimulai pada **Tahap 1** setelah review dokumen `.md` oleh pemilik produk.
+- Branch aktif: `feat/phase1-control-plane`
+- Status: **Tahap 1 (`portalvendor` Control Plane)** selesai dibangun dan terverifikasi 3 lapis (`oxlint` 0 error/0 warning, `vite build` 686ms, `pytest` 4 passed, dan smoke test `uvicorn` port `9000` sukses dengan seeder `PT Tekno Indo Jaya`).
+- Catatan environment lokal: MySQL `127.0.0.1:33070` sedang offline saat pengujian; skema DDL MySQL tersedia di [001_init_schema.sql](database/migrations/001_init_schema.sql) dan suite test terverifikasi menggunakan SQLite terisolasi.
 
 ## Agreed Concepts
 - **3-Repo Split & Master Contract:** `portalnoc` (Admin NOC), `portalpelanggan` (Customer Portal MyTekno), `portalvendor` (Vendor Control Plane). Acuan bersama disimpan identik di [ECOSYSTEM_SYNC.md](ECOSYSTEM_SYNC.md).
@@ -15,8 +16,9 @@
 
 ## Next Steps
 - [x] Sinkronkan kontrak & rencana pembahasan `.md` di `portalvendor`, `portalnoc`, dan `portalpelanggan` (`ECOSYSTEM_SYNC.md`).
-- [ ] **Tahap 1 (`portalvendor`):** Bangun skema DB `portalvendor` + seeder `PT Tekno Indo Jaya` (`https://portal.teknoindo.net/` & `/portal/`).
-- [ ] **Tahap 1 (`portalvendor`):** Bangun Backend FastAPI (`:9000`) termasuk auth vendor, CRUD tenant + `deployment_tenant`, toggle fitur, dan penerbit `Ed25519` signed policy.
-- [ ] **Tahap 1 (`portalvendor`):** Bangun UI Frontend Light Mode bersih (`:5175`).
+- [x] **Tahap 1 (`portalvendor`):** Bangun skema DB `portalvendor` + seeder `PT Tekno Indo Jaya` (`https://portal.teknoindo.net/` & `/portal/`).
+- [x] **Tahap 1 (`portalvendor`):** Bangun Backend FastAPI (`:9000`) termasuk auth vendor, CRUD tenant + `deployment_tenant`, toggle fitur, dan penerbit `Ed25519` signed policy.
+- [x] **Tahap 1 (`portalvendor`):** Bangun UI Frontend Light Mode bersih (`:5175`).
+- [ ] Merge `feat/phase1-control-plane` ke `main`, sinkronkan `ECOSYSTEM_SYNC.md` ke `portalnoc` & `portalpelanggan`, dan verifikasi koneksi MySQL `:33070`.
 - [ ] **Tahap 2 (`portalnoc` & `portalpelanggan`):** Refaktor fitur statik menjadi dinamis dengan `FeatureGuard` + *Policy Sync* + *Upload Logo Lokal* sesuai daftar tugas di `ECOSYSTEM_SYNC.md`.
 - [ ] **Tahap 3 (E2E):** Uji alur lengkap 3 repo tanpa menyentuh server live `portal.teknoindo.net`.

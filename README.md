@@ -22,6 +22,25 @@ Setiap ISP pembeli memiliki jaringan lokal, router MikroTik, alamat IP privat mo
 
 ---
 
+## Menjalankan Aplikasi Secara Lokal (Tahap 1)
+1. Salin `.env.example` menjadi `.env`, isi `SECRET_KEY`, `VENDOR_INITIAL_PASSWORD`, serta konfigurasi database (`DB_DRIVER=mysql` ke MySQL `:33070`, atau `DB_DRIVER=sqlite` untuk uji lokal cepat tanpa MySQL).
+2. Pasang dependensi dan jalankan backend (`:9000`):
+   ```bash
+   python -m pip install -r requirements-dev.txt
+   python -m app.main
+   ```
+3. Pasang dependensi dan jalankan frontend Vite (`:5175`):
+   ```bash
+   cd frontend && npm install && npm run dev
+   ```
+4. Jalankan pengujian backend dan lint/build frontend:
+   ```bash
+   python -m pytest tests/ -v
+   cd frontend && npm run lint && npm run build
+   ```
+
+---
+
 ## Navigasi Dokumentasi
 - [Kontrak & Sinkronisasi 3-Repo (ECOSYSTEM_SYNC.md)](ECOSYSTEM_SYNC.md)
 - [Pedoman AI Agent (AGENTS.md)](AGENTS.md)
