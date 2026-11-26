@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import require_vendor_admin
+from app.Services.policy_service import PolicyService
 from app.Services.schemas import (
     FeatureMatrixUpdateRequest,
     TenantCreateRequest,
@@ -99,7 +100,7 @@ def preview_policy_and_audits(
     _user: Dict[str, Any] = Depends(require_vendor_admin),
     db: Session = Depends(get_db),
 ):
-    res = TenantService.get_audits_and_policy(db, slug)
+    res = PolicyService.get_audits_and_policy(db, slug)
     if not res:
         raise HTTPException(status_code=404, detail="Tenant ISP tidak ditemukan.")
     return {"ok": True, **res}

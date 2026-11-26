@@ -16,7 +16,7 @@ from app.Repositories.tenant_repository import TenantRepository
 from database.seeders.initial_seeder import CANONICAL_FEATURES
 
 
-def _build_features_map(tenant: TenantISP) -> Dict[str, Dict[str, bool]]:
+def build_features_map(tenant: TenantISP) -> Dict[str, Dict[str, bool]]:
     result = {
         "portalnoc": {k: True for k in CANONICAL_FEATURES["portalnoc"]},
         "portalpelanggan": {k: True for k in CANONICAL_FEATURES["portalpelanggan"]},
@@ -41,7 +41,7 @@ class PolicyService:
 
         now_utc = datetime.now(timezone.utc)
         expires_utc = now_utc + timedelta(hours=settings.POLICY_TTL_HOURS)
-        features = _build_features_map(tenant)
+        features = build_features_map(tenant)
         is_active_tenant = tenant.status_langganan != "SUSPENDED"
 
         payload: Dict[str, Any] = {
@@ -129,4 +129,39 @@ class PolicyService:
             "key_id": settings.ED25519_KEY_ID,
             "algorithm": "Ed25519",
             "public_key_pem": pub_pem,
+        }
+
+    @staticmethod
+    def get_audits_and_policy(db: Session, slug: str) -> Optional[Dict[str, Any]]:
+        tenant = TenantRepository.get_tenant_by_slug(db, slug)
+        if not tenant:
+            return None
+        latest = TenantRepository.get_latest_policy(db, tenant.id_tenant)
+        if not latest:
+            try:
+                signed_payload = PolicyService.issue_signed_policy(
+                    db,
+                    tenant,
+                    aksi="POLICY_PREVIEW_INIT",
+                    ringkasan="Inisialisasi signed policy untuk pratinjau.",
+                )
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
+        else:
+            signed_payload = latest.payload_json
+
+        audits = TenantRepository.list_audit_logs(db, tenant.id_tenant)
+        return {
+            "signed_policy": signed_payload,
+            "audits": [
+                {
+                    "id_audit": a.id_audit,
+                    "aksi": a.aksi,
+                    "ringkasan_perubahan": a.ringkasan_perubahan,
+                    "created_at": a.created_at.isoformat() if a.created_at else None,
+                }
+                for a in audits
+            ],
         }

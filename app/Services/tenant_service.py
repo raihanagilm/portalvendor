@@ -3,92 +3,16 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from app.core.security import generate_sync_token
-from app.Models.models import (
-    DeploymentTenant,
-    FiturTenant,
-    TenantISP,
-    allocate_unique_id,
-)
+from app.Models.models import FiturTenant, TenantISP, allocate_unique_id
 from app.Repositories.tenant_repository import TenantRepository
-from app.Services.policy_service import PolicyService, _build_features_map
+from app.Services.policy_service import PolicyService
 from app.Services.schemas import (
-    DeploymentInput,
     FeatureMatrixUpdateRequest,
     TenantCreateRequest,
     TenantUpdateRequest,
 )
+from app.Services.tenant_mapper import serialize_tenant, upsert_deployments
 from database.seeders.initial_seeder import CANONICAL_FEATURES
-
-
-def serialize_tenant(tenant: TenantISP) -> Dict[str, Any]:
-    deployments = []
-    for dep in sorted(tenant.deployments, key=lambda d: d.produk):
-        ssh_cmd = None
-        if dep.vps_host and dep.ssh_user:
-            port_part = f" -p {dep.ssh_port}" if dep.ssh_port != 22 else ""
-            ssh_cmd = f"ssh {dep.ssh_user}@{dep.vps_host}{port_part}"
-        deployments.append({
-            "id_deployment": dep.id_deployment,
-            "produk": dep.produk,
-            "repo_url": dep.repo_url,
-            "branch_name": dep.branch_name,
-            "vps_host": dep.vps_host,
-            "ssh_user": dep.ssh_user,
-            "ssh_port": dep.ssh_port,
-            "vps_folder_path": dep.vps_folder_path,
-            "catatan_maintenance": dep.catatan_maintenance,
-            "ssh_command": ssh_cmd,
-        })
-
-    return {
-        "id_tenant": tenant.id_tenant,
-        "slug_tenant": tenant.slug_tenant,
-        "kode_urutan": tenant.kode_urutan,
-        "nama_isp": tenant.nama_isp,
-        "paket_langganan": tenant.paket_langganan,
-        "status_langganan": tenant.status_langganan,
-        "url_portalnoc": tenant.url_portalnoc,
-        "url_portalpelanggan": tenant.url_portalpelanggan,
-        "warna_primer": tenant.warna_primer,
-        "warna_aksen": tenant.warna_aksen,
-        "token_sync_prefix": tenant.token_sync_prefix,
-        "deskripsi": tenant.deskripsi,
-        "kontak_pic": tenant.kontak_pic,
-        "created_at": tenant.created_at.isoformat() if tenant.created_at else None,
-        "updated_at": tenant.updated_at.isoformat() if tenant.updated_at else None,
-        "deployments": deployments,
-        "features": _build_features_map(tenant),
-    }
-
-
-def _upsert_deployments(db: Session, tenant: TenantISP, items: List[DeploymentInput]) -> None:
-    by_product = {d.produk: d for d in tenant.deployments}
-    reserved: set[str] = set()
-    for dep_in in items:
-        existing = by_product.get(dep_in.produk)
-        if existing:
-            existing.repo_url = dep_in.repo_url
-            existing.branch_name = dep_in.branch_name
-            existing.vps_host = dep_in.vps_host
-            existing.ssh_user = dep_in.ssh_user
-            existing.ssh_port = dep_in.ssh_port
-            existing.vps_folder_path = dep_in.vps_folder_path
-            existing.catatan_maintenance = dep_in.catatan_maintenance
-        else:
-            db.add(
-                DeploymentTenant(
-                    id_deployment=allocate_unique_id(db, DeploymentTenant.id_deployment, "dep", reserved),
-                    id_tenant=tenant.id_tenant,
-                    produk=dep_in.produk,
-                    repo_url=dep_in.repo_url,
-                    branch_name=dep_in.branch_name,
-                    vps_host=dep_in.vps_host,
-                    ssh_user=dep_in.ssh_user,
-                    ssh_port=dep_in.ssh_port,
-                    vps_folder_path=dep_in.vps_folder_path,
-                    catatan_maintenance=dep_in.catatan_maintenance,
-                )
-            )
 
 
 class TenantService:
@@ -143,7 +67,7 @@ class TenantService:
             db.flush()
 
             if payload.deployments:
-                _upsert_deployments(db, tenant, payload.deployments)
+                upsert_deployments(db, tenant, payload.deployments)
 
             reserved_ftr: set[str] = set()
             for produk, keys in CANONICAL_FEATURES.items():
@@ -203,7 +127,7 @@ class TenantService:
                     changed.append(field)
 
             if payload.deployments is not None:
-                _upsert_deployments(db, tenant, payload.deployments)
+                upsert_deployments(db, tenant, payload.deployments)
                 changed.append("deployments")
 
             db.flush()
@@ -308,41 +232,6 @@ class TenantService:
         except Exception:
             db.rollback()
             raise
-
-    @staticmethod
-    def get_audits_and_policy(db: Session, slug: str) -> Optional[Dict[str, Any]]:
-        tenant = TenantRepository.get_tenant_by_slug(db, slug)
-        if not tenant:
-            return None
-        latest = TenantRepository.get_latest_policy(db, tenant.id_tenant)
-        if not latest:
-            try:
-                signed_payload = PolicyService.issue_signed_policy(
-                    db,
-                    tenant,
-                    aksi="POLICY_PREVIEW_INIT",
-                    ringkasan="Inisialisasi signed policy untuk pratinjau.",
-                )
-                db.commit()
-            except Exception:
-                db.rollback()
-                raise
-        else:
-            signed_payload = latest.payload_json
-
-        audits = TenantRepository.list_audit_logs(db, tenant.id_tenant)
-        return {
-            "signed_policy": signed_payload,
-            "audits": [
-                {
-                    "id_audit": a.id_audit,
-                    "aksi": a.aksi,
-                    "ringkasan_perubahan": a.ringkasan_perubahan,
-                    "created_at": a.created_at.isoformat() if a.created_at else None,
-                }
-                for a in audits
-            ],
-        }
 
     @staticmethod
     def delete_tenant(db: Session, slug: str) -> bool:
