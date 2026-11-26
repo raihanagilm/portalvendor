@@ -4,7 +4,7 @@ import secrets
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import Base, SessionLocal, engine
+from app.core.database import Base, SessionLocal, engine, ensure_mysql_database_exists
 from app.core.security import generate_sync_token, get_password_hash
 from app.Models.models import (
     DeploymentTenant,
@@ -149,6 +149,8 @@ def seed_initial_tenant(db: Session) -> TenantISP:
 
 
 def run_seeders(db: Session | None = None) -> None:
+    if db is None:
+        ensure_mysql_database_exists()
     Base.metadata.create_all(bind=engine)
     own_session = db is None
     session = db or SessionLocal()

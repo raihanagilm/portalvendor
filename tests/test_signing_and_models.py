@@ -1,8 +1,10 @@
-"""Pengujian model database, ID terstruktur, seeder, dan tanda tangan Ed25519."""
+"""Pengujian model database MySQL, ID terstruktur, seeder, dan tanda tangan Ed25519."""
 from copy import deepcopy
+import pymysql
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.core.config import settings
 from app.core.database import Base
 from app.core.signing import (
     ensure_ed25519_keypair,
@@ -12,7 +14,6 @@ from app.core.signing import (
 from app.Models.models import (
     DeploymentTenant,
     FiturTenant,
-    PenggunaVendor,
     TenantISP,
     allocate_unique_id,
 )
@@ -22,11 +23,35 @@ from database.seeders.initial_seeder import (
     seed_vendor_user,
 )
 
+TEST_DB_NAME = "portalvendor_test"
 
-def _memory_session():
-    engine = create_engine("sqlite:///:memory:")
+
+def _mysql_test_session():
+    conn = pymysql.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        charset="utf8mb4",
+    )
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"CREATE DATABASE IF NOT EXISTS `{TEST_DB_NAME}` "
+                "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    url = (
+        f"mysql+pymysql://{settings.DB_USER}:{settings.DB_PASSWORD}"
+        f"@{settings.DB_HOST}:{settings.DB_PORT}/{TEST_DB_NAME}?charset=utf8mb4"
+    )
+    engine = create_engine(url, pool_pre_ping=True)
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
-    return sessionmaker(bind=engine)()
+    return engine, sessionmaker(bind=engine)()
 
 
 def test_ed25519_sign_verify_and_tamper_detection(tmp_path):
@@ -53,7 +78,7 @@ def test_ed25519_sign_verify_and_tamper_detection(tmp_path):
 
 
 def test_structured_id_allocation_and_initial_seeder():
-    db = _memory_session()
+    engine, db = _mysql_test_session()
     try:
         user = seed_vendor_user(db, initial_password="VendorTestPassword123!")
         assert user.id_pengguna.startswith("vnd")
@@ -65,7 +90,6 @@ def test_structured_id_allocation_and_initial_seeder():
         assert tenant.url_portalnoc == "https://portal.teknoindo.net/"
         assert tenant.url_portalpelanggan == "https://portal.teknoindo.net/portal/"
 
-        # Pemanggilan ulang harus idempoten tanpa menduplikasi data
         tenant_again = seed_initial_tenant(db)
         assert tenant_again.id_tenant == tenant.id_tenant
 
@@ -86,3 +110,4 @@ def test_structured_id_allocation_and_initial_seeder():
         assert extra_id not in {f.id_fitur for f in features}
     finally:
         db.close()
+        engine.dispose()

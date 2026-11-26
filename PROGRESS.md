@@ -2,8 +2,8 @@
 
 ## Current State
 - Branch aktif: `feat/phase1-control-plane`
-- Status: **Tahap 1 (`portalvendor` Control Plane)** selesai dibangun dan terverifikasi 3 lapis (`oxlint` 0 error/0 warning, `vite build` 686ms, `pytest` 4 passed, dan smoke test `uvicorn` port `9000` sukses dengan seeder `PT Tekno Indo Jaya`).
-- Catatan environment lokal: MySQL `127.0.0.1:33070` sedang offline saat pengujian; skema DDL MySQL tersedia di [001_init_schema.sql](database/migrations/001_init_schema.sql) dan suite test terverifikasi menggunakan SQLite terisolasi.
+- Status: **Tahap 1 (`portalvendor` Control Plane)** terhubung ke **MySQL Laragon (`127.0.0.1:3306`, database `portalvendor`)** dan terverifikasi 3 lapis (`oxlint` 0 error/0 warning, `vite build`, `pytest`, serta smoke test `uvicorn` port `9000`).
+- Skema DDL MySQL tersedia di [001_init_schema.sql](database/migrations/001_init_schema.sql) dan diinisialisasi otomatis oleh `ensure_mysql_database_exists()` + `run_seeders()`.
 
 ## Agreed Concepts
 - **3-Repo Split & Master Contract:** `portalnoc` (Admin NOC), `portalpelanggan` (Customer Portal MyTekno), `portalvendor` (Vendor Control Plane). Acuan bersama disimpan identik di [ECOSYSTEM_SYNC.md](ECOSYSTEM_SYNC.md).
@@ -19,6 +19,6 @@
 - [x] **Tahap 1 (`portalvendor`):** Bangun skema DB `portalvendor` + seeder `PT Tekno Indo Jaya` (`https://portal.teknoindo.net/` & `/portal/`).
 - [x] **Tahap 1 (`portalvendor`):** Bangun Backend FastAPI (`:9000`) termasuk auth vendor, CRUD tenant + `deployment_tenant`, toggle fitur, dan penerbit `Ed25519` signed policy.
 - [x] **Tahap 1 (`portalvendor`):** Bangun UI Frontend Light Mode bersih (`:5175`).
-- [ ] Merge `feat/phase1-control-plane` ke `main`, sinkronkan `ECOSYSTEM_SYNC.md` ke `portalnoc` & `portalpelanggan`, dan verifikasi koneksi MySQL `:33070`.
+- [ ] Merge `feat/phase1-control-plane` ke `main` dan sinkronkan `ECOSYSTEM_SYNC.md` ke `portalnoc` & `portalpelanggan`.
 - [ ] **Tahap 2 (`portalnoc` & `portalpelanggan`):** Refaktor fitur statik menjadi dinamis dengan `FeatureGuard` + *Policy Sync* + *Upload Logo Lokal* sesuai daftar tugas di `ECOSYSTEM_SYNC.md`.
 - [ ] **Tahap 3 (E2E):** Uji alur lengkap 3 repo tanpa menyentuh server live `portal.teknoindo.net`.

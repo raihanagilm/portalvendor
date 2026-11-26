@@ -1,9 +1,9 @@
-"""Pengujian integrasi alur REST API PortalVendor, auth, deployment metadata, dan policy sync."""
+"""Pengujian integrasi alur REST API PortalVendor pada MySQL Laragon."""
+import pymysql
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings
 from app.core.database import Base, get_db
@@ -11,17 +11,37 @@ from app.core.signing import verify_policy_signature
 from app.main import create_app
 from database.seeders.initial_seeder import seed_initial_tenant, seed_vendor_user
 
+TEST_DB_NAME = "portalvendor_test"
+
 
 @pytest.fixture()
 def api_client(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "ED25519_PRIVATE_KEY_PATH", str(tmp_path / "priv.pem"))
     monkeypatch.setattr(settings, "ED25519_PUBLIC_KEY_PATH", str(tmp_path / "pub.pem"))
 
-    engine = create_engine(
-        "sqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
+    conn = pymysql.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        charset="utf8mb4",
     )
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"CREATE DATABASE IF NOT EXISTS `{TEST_DB_NAME}` "
+                "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    test_url = (
+        f"mysql+pymysql://{settings.DB_USER}:{settings.DB_PASSWORD}"
+        f"@{settings.DB_HOST}:{settings.DB_PORT}/{TEST_DB_NAME}?charset=utf8mb4"
+    )
+    engine = create_engine(test_url, pool_pre_ping=True)
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -44,6 +64,7 @@ def api_client(tmp_path, monkeypatch):
     test_app.dependency_overrides[get_db] = _override_get_db
     with TestClient(test_app) as client:
         yield client
+    engine.dispose()
 
 
 def _login_vendor(client: TestClient):

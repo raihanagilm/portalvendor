@@ -1,38 +1,48 @@
-"""Konfigurasi engine dan session SQLAlchemy untuk PortalVendor."""
-from pathlib import Path
-from sqlalchemy import create_engine, event
+"""Konfigurasi engine dan session SQLAlchemy untuk MySQL PortalVendor (Laragon)."""
+import re
+import pymysql
+from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.core.config import settings
 
+_SAFE_DB_NAME_RE = re.compile(r"^[a-zA-Z0-9_]{2,64}$")
+
+
+def ensure_mysql_database_exists() -> None:
+    """Membuat database MySQL secara otomatis jika belum ada di server Laragon."""
+    db_name = settings.DB_NAME.strip()
+    if not _SAFE_DB_NAME_RE.match(db_name):
+        raise ValueError(f"Nama database tidak valid: {db_name}")
+
+    conn = pymysql.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        charset="utf8mb4",
+    )
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                f"CREATE DATABASE IF NOT EXISTS `{db_name}` "
+                "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
 
 def _build_engine():
-    url = settings.database_url
-    if url.startswith("sqlite"):
-        if not url.endswith(":memory:"):
-            db_path = url.replace("sqlite:///", "", 1)
-            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        eng = create_engine(
-            url,
-            connect_args={"check_same_thread": False},
-        )
-
-        # Aktifkan foreign key constraint pada SQLite agar identik dengan InnoDB
-        @event.listens_for(eng, "connect")
-        def _set_sqlite_pragma(dbapi_connection, _connection_record):
-            cursor = dbapi_connection.cursor()
-            cursor.execute("PRAGMA foreign_keys=ON")
-            cursor.close()
-
-        return eng
-
     connect_args = {}
     if settings.DB_HOST not in ["127.0.0.1", "localhost", "::1"]:
         connect_args["ssl_verify_cert"] = False
     return create_engine(
-        url,
+        settings.database_url,
         connect_args=connect_args,
         pool_pre_ping=True,
         pool_recycle=1800,
+        pool_size=10,
+        max_overflow=20,
     )
 
 
