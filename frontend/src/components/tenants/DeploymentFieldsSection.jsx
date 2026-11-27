@@ -2,7 +2,7 @@ import React from 'react'
 
 export function DeploymentFieldsSection({ label, state, onChange }) {
   return (
-    <fieldset className="space-y-3 pt-3 border-t border-slate-200">
+    <fieldset className="space-y-3">
       <legend className="text-xs font-bold uppercase tracking-wider text-slate-700">{label}</legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
@@ -15,7 +15,7 @@ export function DeploymentFieldsSection({ label, state, onChange }) {
             value={state.repo_url || ''}
             onChange={(e) => onChange({ ...state, repo_url: e.target.value })}
             placeholder="https://github.com/raihanagilm/portalnoc"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -31,7 +31,7 @@ export function DeploymentFieldsSection({ label, state, onChange }) {
               spellCheck={false}
               value={state.branch_name || 'main'}
               onChange={(e) => onChange({ ...state, branch_name: e.target.value })}
-              className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+              className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
             />
           </div>
           <div>
@@ -45,7 +45,7 @@ export function DeploymentFieldsSection({ label, state, onChange }) {
               max="65535"
               value={state.ssh_port ?? 22}
               onChange={(e) => onChange({ ...state, ssh_port: e.target.value })}
-              className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+              className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
             />
           </div>
         </div>
@@ -62,7 +62,7 @@ export function DeploymentFieldsSection({ label, state, onChange }) {
             value={state.vps_host || ''}
             onChange={(e) => onChange({ ...state, vps_host: e.target.value })}
             placeholder="103.x.x.x atau domain VPS"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
           />
         </div>
         <div>
@@ -78,7 +78,7 @@ export function DeploymentFieldsSection({ label, state, onChange }) {
             value={state.ssh_user || ''}
             onChange={(e) => onChange({ ...state, ssh_user: e.target.value })}
             placeholder="root"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
           />
         </div>
       </div>
@@ -95,7 +95,7 @@ export function DeploymentFieldsSection({ label, state, onChange }) {
           value={state.vps_folder_path || ''}
           onChange={(e) => onChange({ ...state, vps_folder_path: e.target.value })}
           placeholder="/var/www/portalnoc"
-          className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+          className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
         />
       </div>
       <div>
@@ -108,7 +108,7 @@ export function DeploymentFieldsSection({ label, state, onChange }) {
           value={state.catatan_maintenance || ''}
           onChange={(e) => onChange({ ...state, catatan_maintenance: e.target.value })}
           placeholder="Misal: Driver ONT Huawei HG8546M via WireGuard"
-          className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+          className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white text-base sm:text-sm"
         />
       </div>
     </fieldset>

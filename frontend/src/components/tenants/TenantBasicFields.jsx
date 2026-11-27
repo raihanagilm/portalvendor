@@ -20,7 +20,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
             value={form.slug_tenant}
             onChange={(e) => onChange({ ...form, slug_tenant: e.target.value })}
             placeholder="isp-nusantara"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm disabled:bg-slate-100"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm disabled:bg-slate-100"
           />
         </div>
         <div>
@@ -32,7 +32,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
             value={form.kode_urutan}
             onChange={(e) => onChange({ ...form, kode_urutan: e.target.value })}
             placeholder="02. ISP-002"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
           />
         </div>
         <div>
@@ -44,7 +44,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
             value={form.nama_isp}
             onChange={(e) => onChange({ ...form, nama_isp: e.target.value })}
             placeholder="PT Nusantara Fiber"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white text-base sm:text-sm"
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -54,7 +54,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
               id="paket-langganan"
               value={form.paket_langganan}
               onChange={(e) => onChange({ ...form, paket_langganan: e.target.value })}
-              className="w-full px-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
+              className="w-full px-2.5 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white text-sm"
             >
               <option value="FULL_SUITE">FULL_SUITE</option>
               <option value="NOC_ONLY">NOC_ONLY</option>
@@ -67,7 +67,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
               id="status-langganan"
               value={form.status_langganan}
               onChange={(e) => onChange({ ...form, status_langganan: e.target.value })}
-              className="w-full px-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
+              className="w-full px-2.5 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white text-sm"
             >
               <option value="ACTIVE">ACTIVE</option>
               <option value="TRIAL">TRIAL</option>
@@ -83,7 +83,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
             value={form.url_portalnoc}
             onChange={(e) => onChange({ ...form, url_portalnoc: e.target.value })}
             placeholder="https://portal.teknoindo.net/"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
           />
         </div>
         <div>
@@ -94,7 +94,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
             value={form.url_portalpelanggan}
             onChange={(e) => onChange({ ...form, url_portalpelanggan: e.target.value })}
             placeholder="https://portal.teknoindo.net/portal/"
-            className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+            className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white font-mono text-base sm:text-sm"
           />
         </div>
       </div>
@@ -106,7 +106,7 @@ export function TenantBasicFields({ form, isEdit, onChange }) {
           value={form.deskripsi}
           onChange={(e) => onChange({ ...form, deskripsi: e.target.value })}
           placeholder="Catatan produk dan lingkup ISP"
-          className="w-full px-3 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+          className="w-full px-3 min-h-[44px] rounded-lg border border-gray-200 hover:border-gray-300 focus:border-[#026AA7] bg-white text-base sm:text-sm"
         />
       </div>
     </fieldset>

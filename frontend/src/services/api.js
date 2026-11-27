@@ -4,9 +4,12 @@ function extractErrorMessage(data, status) {
   if (typeof data?.detail === 'string' && data.detail.trim()) {
     return data.detail
   }
-  if (Array.isArray(data?.detail) && data.detail.length > 0) {
+    if (Array.isArray(data?.detail) && data.detail.length > 0) {
     const first = data.detail[0]
     return first?.msg || 'Data input tidak valid.'
+  }
+  if ((status === 500 || status === 502 || status === 504) && (!data || Object.keys(data).length === 0)) {
+    return 'Server backend (:9000) tidak merespons. Pastikan python -m app.main sedang berjalan.'
   }
   return `Permintaan gagal (HTTP ${status})`
 }
@@ -69,11 +72,6 @@ export const TenantApi = {
   update: (slug, payload) =>
     request(`/api/tenants/${encodeURIComponent(slug)}`, {
       method: 'PATCH',
-      body: JSON.stringify(payload),
-    }),
-  updateFeatures: (slug, payload) =>
-    request(`/api/tenants/${encodeURIComponent(slug)}/features`, {
-      method: 'PUT',
       body: JSON.stringify(payload),
     }),
   rotateToken: (slug) =>

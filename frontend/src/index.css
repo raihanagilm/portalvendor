@@ -1,12 +1,41 @@
 @import "tailwindcss";
 
+/* Token warna & utilitas dasar mengadopsi D:\UI_Panduan\UI3\mosaic-lite\src\css\ (Strictly Light Mode) */
+@theme {
+  --shadow-xs: 0 1px 1px 0 rgb(0 0 0 / 0.04), 0 1px 2px 0 rgb(0 0 0 / 0.02);
+
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #bfc4cd;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+
+  --color-sky-50: #e3f3ff;
+  --color-sky-100: #d1ecff;
+  --color-sky-500: #026aa7;
+  --color-sky-700: #035388;
+
+  --color-green-500: #3ec972;
+  --color-green-700: #15773a;
+  --color-red-500: #ff5656;
+  --color-red-700: #c52727;
+  --color-yellow-500: #f0bb33;
+  --color-yellow-800: #816316;
+}
+
 :root {
   color-scheme: light;
 }
 
-body {
+.bg-swiss-grid {
   background-color: #f8fafc;
-  color: #0f172a;
+  background-image: radial-gradient(circle, #cbd5e1 1.1px, transparent 1.1px);
+  background-size: 20px 20px;
 }
 
 ::selection {
@@ -19,13 +48,47 @@ body {
   outline-offset: 2px;
 }
 
-/* Native modal scroll containment sesuai modern-web-guidance */
-dialog:modal {
-  overscroll-behavior: contain;
+/* Utilitas tombol & form dari D:\UI_Panduan\UI3\mosaic-lite\src\css\additional-styles\utility-patterns.css */
+@layer components {
+  .btn,
+  .btn-lg,
+  .btn-sm,
+  .btn-xs {
+    @apply font-medium text-sm inline-flex items-center justify-center border border-transparent rounded-lg leading-5 shadow-xs transition cursor-pointer;
+  }
+
+  .btn {
+    @apply px-3 py-2 min-h-[44px];
+  }
+
+  .btn-lg {
+    @apply px-4 py-3 min-h-[44px];
+  }
+
+  .btn-sm {
+    @apply px-2.5 py-1.5 min-h-[36px];
+  }
+
+  .btn-xs {
+    @apply px-2 py-0.5;
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    @apply bg-white text-base sm:text-sm text-gray-800 leading-5 py-2 px-3 min-h-[44px] border border-gray-300 hover:border-gray-400 focus:border-[#026AA7] focus:outline-none shadow-xs rounded-lg placeholder-gray-400;
+  }
+
+  .form-select {
+    @apply pr-8;
+  }
+
+  .pv-frame-card {
+    @apply bg-white border-[1.5px] border-slate-900 shadow-[3px_3px_0_0_#0f172a] rounded-md;
+  }
 }
 
-dialog::backdrop {
-  background-color: rgba(15, 23, 42, 0.55);
-  overflow: hidden;
-  overscroll-behavior: contain;
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }

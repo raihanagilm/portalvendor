@@ -1,58 +1,46 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { TenantApi } from '../../services/api'
 import {
   EmptyState,
   ErrorState,
-  SkeletonCardGrid,
+  SkeletonWorkspace,
   TokenNoticeBanner,
 } from '../common/CommonUI'
-import { ConfirmDialog } from '../common/ConfirmDialog'
-import { FeaturePolicyModal } from './FeaturePolicyModal'
 import { TenantCard } from './TenantCard'
+import { TenantDetailView } from './TenantDetailView'
 import { TenantFilterBar } from './TenantFilterBar'
-import { TenantFormModal } from './TenantFormModal'
+import { TenantWizardView } from './TenantWizardView'
 
-export function TenantsView() {
-  const [tenants, setTenants] = useState([])
-  const [counts, setCounts] = useState({ ALL: 0, ACTIVE: 0, TRIAL: 0, SUSPENDED: 0 })
-  const [statusFilter, setStatusFilter] = useState('ALL')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [errorMsg, setErrorMsg] = useState('')
-
-  const [formOpen, setFormOpen] = useState(false)
-  const [editingTenant, setEditingTenant] = useState(null)
-  const [featureTenant, setFeatureTenant] = useState(null)
-  const [confirmDeleteTenant, setConfirmDeleteTenant] = useState(null)
+export function TenantsView({
+  dir,
+  viewMode,
+  setViewMode,
+  wizardTenant,
+  onOpenCreate,
+  onOpenEdit,
+}) {
   const [busy, setBusy] = useState(false)
   const [issuedTokenInfo, setIssuedTokenInfo] = useState(null)
 
-  const loadTenants = useCallback(async () => {
-    setLoading(true)
-    setErrorMsg('')
-    try {
-      const res = await TenantApi.list({ status: statusFilter, search: searchQuery })
-      setTenants(res.items || [])
-      setCounts(res.counts || { ALL: 0, ACTIVE: 0, TRIAL: 0, SUSPENDED: 0 })
-    } catch (err) {
-      setErrorMsg(err.message || 'Gagal memuat daftar tenant ISP.')
-    } finally {
-      setLoading(false)
-    }
-  }, [statusFilter, searchQuery])
+  const selectedTenant =
+    dir.tenants.find((item) => item.slug_tenant === dir.selectedSlug) || dir.tenants[0] || null
 
-  useEffect(() => {
-    const timer = window.setTimeout(loadTenants, 150)
-    return () => window.clearTimeout(timer)
-  }, [loadTenants])
+  const openDetail = (item) => {
+    dir.setSelectedSlug(item.slug_tenant)
+    setViewMode('detail')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const handleSaveTenant = async (payload) => {
     setBusy(true)
     try {
-      if (editingTenant) {
-        await TenantApi.update(editingTenant.slug_tenant, payload)
+      let savedSlug = wizardTenant?.slug_tenant
+      if (wizardTenant) {
+        await TenantApi.update(wizardTenant.slug_tenant, payload)
       } else {
         const res = await TenantApi.create(payload)
+        savedSlug = res.tenant?.slug_tenant
         if (res.tenant?.issued_sync_token) {
           setIssuedTokenInfo({
             tenantName: res.tenant.nama_isp,
@@ -61,117 +49,109 @@ export function TenantsView() {
           })
         }
       }
-      setFormOpen(false)
-      setEditingTenant(null)
-      await loadTenants()
+      if (savedSlug) dir.setSelectedSlug(savedSlug)
+      await dir.loadTenants({ silent: true })
+      setViewMode(savedSlug ? 'detail' : 'list')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } finally {
       setBusy(false)
     }
   }
 
-  const handleConfirmDelete = async () => {
-    if (!confirmDeleteTenant) return
+  const handleDeleteTenant = async (item) => {
     setBusy(true)
     try {
-      await TenantApi.remove(confirmDeleteTenant.slug_tenant)
-      setConfirmDeleteTenant(null)
-      setFormOpen(false)
-      setEditingTenant(null)
-      await loadTenants()
+      await TenantApi.remove(item.slug_tenant)
+      setViewMode('list')
+      await dir.loadTenants({ silent: true })
     } catch (err) {
-      setErrorMsg(err.message || 'Gagal menghapus tenant ISP.')
-      setConfirmDeleteTenant(null)
+      dir.setErrorMsg(err.message || 'Gagal menghapus tenant ISP.')
     } finally {
       setBusy(false)
     }
+  }
+
+  const handleInspectorSaved = (updatedTenant) => {
+    if (!updatedTenant) return
+    dir.setTenants((prev) =>
+      prev.map((item) => (item.slug_tenant === updatedTenant.slug_tenant ? updatedTenant : item))
+    )
+    dir.loadTenants({ silent: true })
+  }
+
+  const handleTokenRotated = (info) => {
+    setIssuedTokenInfo(info)
+    dir.loadTenants({ silent: true })
   }
 
   return (
     <div className="space-y-5">
-      <TokenNoticeBanner
-        tokenInfo={issuedTokenInfo}
-        onDismiss={() => setIssuedTokenInfo(null)}
-      />
+      <TokenNoticeBanner tokenInfo={issuedTokenInfo} onDismiss={() => setIssuedTokenInfo(null)} />
 
-      <TenantFilterBar
-        statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        counts={counts}
-        onRefresh={loadTenants}
-        onCreateNew={() => {
-          setEditingTenant(null)
-          setFormOpen(true)
-        }}
-      />
-
-      {loading ? (
-        <SkeletonCardGrid />
-      ) : errorMsg ? (
-        <ErrorState message={errorMsg} onRetry={loadTenants} />
-      ) : tenants.length === 0 ? (
-        <EmptyState
-          hasFilter={statusFilter !== 'ALL' || Boolean(searchQuery.trim())}
-          onResetFilter={() => {
-            setStatusFilter('ALL')
-            setSearchQuery('')
-          }}
-          onCreate={() => {
-            setEditingTenant(null)
-            setFormOpen(true)
-          }}
+      {viewMode === 'detail' ? (
+        <TenantDetailView
+          tenant={selectedTenant}
+          onBack={() => setViewMode('list')}
+          onEditTenant={onOpenEdit}
+          onSaved={handleInspectorSaved}
+          onTokenRotated={handleTokenRotated}
+        />
+      ) : viewMode === 'wizard' ? (
+        <TenantWizardView
+          tenant={wizardTenant}
+          busy={busy}
+          onCancel={() => setViewMode(wizardTenant ? 'detail' : 'list')}
+          onSave={handleSaveTenant}
+          onDelete={handleDeleteTenant}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {tenants.map((tenant) => (
-            <TenantCard
-              key={tenant.id_tenant}
-              tenant={tenant}
-              onEdit={(item) => {
-                setEditingTenant(item)
-                setFormOpen(true)
+        <>
+          <TenantFilterBar
+            statusFilter={dir.statusFilter}
+            onStatusChange={dir.setStatusFilter}
+            searchQuery={dir.searchQuery}
+            onSearchChange={dir.setSearchQuery}
+            counts={dir.counts}
+            refreshing={dir.refreshing}
+            onRefresh={() => dir.loadTenants({ silent: true })}
+          />
+
+          {dir.initialLoading ? (
+            <SkeletonWorkspace />
+          ) : dir.errorMsg ? (
+            <ErrorState message={dir.errorMsg} onRetry={() => dir.loadTenants()} />
+          ) : dir.tenants.length === 0 ? (
+            <EmptyState
+              hasFilter={dir.statusFilter !== 'ALL' || Boolean(dir.searchQuery.trim())}
+              onResetFilter={() => {
+                dir.setStatusFilter('ALL')
+                dir.setSearchQuery('')
               }}
-              onManageFeatures={(item) => setFeatureTenant(item)}
+              onCreate={onOpenCreate}
             />
-          ))}
-        </div>
+          ) : (
+            <section
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+              aria-label="Direktori Web ISP"
+            >
+              {dir.tenants.map((tenant) => (
+                <TenantCard key={tenant.id_tenant} tenant={tenant} onOpenDetail={openDetail} />
+              ))}
+
+              <button
+                type="button"
+                onClick={onOpenCreate}
+                className="min-h-[210px] rounded-md border-[1.5px] border-dashed border-slate-500 bg-white/80 hover:bg-white hover:border-[#026AA7] p-5 flex flex-col items-center justify-center gap-2 text-slate-700 hover:text-[#026AA7] transition cursor-pointer"
+              >
+                <Plus className="w-6 h-6" aria-hidden="true" />
+                <span className="font-mono text-xs font-bold uppercase tracking-wider">
+                  Tambah Web ISP
+                </span>
+              </button>
+            </section>
+          )}
+        </>
       )}
-
-      <TenantFormModal
-        open={formOpen}
-        tenant={editingTenant}
-        busy={busy}
-        onClose={() => {
-          setFormOpen(false)
-          setEditingTenant(null)
-        }}
-        onSave={handleSaveTenant}
-        onRequestDelete={(item) => setConfirmDeleteTenant(item)}
-      />
-
-      <FeaturePolicyModal
-        open={Boolean(featureTenant)}
-        tenant={featureTenant}
-        onClose={() => setFeatureTenant(null)}
-        onSaved={(updatedTenant) => {
-          setFeatureTenant(updatedTenant)
-          loadTenants()
-        }}
-        onTokenRotated={(info) => {
-          setIssuedTokenInfo(info)
-          loadTenants()
-        }}
-      />
-
-      <ConfirmDialog
-        open={Boolean(confirmDeleteTenant)}
-        title="Hapus Tenant ISP?"
-        message={`Menghapus '${confirmDeleteTenant?.nama_isp || ''}' akan menghapus seluruh catatan deployment, flag fitur, dan log audit tenant tersebut.`}
-        busy={busy}
-        onCancel={() => setConfirmDeleteTenant(null)}
-        onConfirm={handleConfirmDelete}
-      />
     </div>
   )
 }

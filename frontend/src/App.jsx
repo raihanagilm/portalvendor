@@ -1,9 +1,58 @@
 import React, { useEffect, useState } from 'react'
-import { LogOut, ShieldCheck } from 'lucide-react'
 import { AuthApi } from './services/api'
+import { useTenantsDirectory } from './hooks/useTenantsDirectory'
 import { VendorLoginView } from './components/auth/VendorLoginView'
+import { SkeletonWorkspace } from './components/common/CommonUI'
 import { TenantsView } from './components/tenants/TenantsView'
-import { SkeletonCardGrid } from './components/common/CommonUI'
+import { Header } from './partials/Header'
+
+function AuthenticatedShell({ vendorUser, onLogout }) {
+  const dir = useTenantsDirectory()
+  const [viewMode, setViewMode] = useState('list')
+  const [wizardTenant, setWizardTenant] = useState(null)
+
+  const handleOpenCreate = () => {
+    setWizardTenant(null)
+    setViewMode('wizard')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleOpenEdit = (tenant) => {
+    dir.setSelectedSlug(tenant.slug_tenant)
+    setWizardTenant(tenant)
+    setViewMode('wizard')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="min-h-screen bg-swiss-grid flex flex-col">
+      <Header
+        vendorUser={vendorUser}
+        onLogout={onLogout}
+        onGoHome={() => setViewMode('list')}
+        onCreateNew={handleOpenCreate}
+      />
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <TenantsView
+          dir={dir}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          wizardTenant={wizardTenant}
+          onOpenCreate={handleOpenCreate}
+          onOpenEdit={handleOpenEdit}
+        />
+      </main>
+
+      <footer className="bg-slate-900 text-slate-200 border-t border-slate-800">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs font-mono tabular-nums">
+          <span>&copy; PT EDTEKNO INOVASI INDONESIA &middot; PORTALVENDOR</span>
+          <span className="text-slate-300">API :9000 &middot; UI :5175 &middot; SISTEM OPERASIONAL NORMAL</span>
+        </div>
+      </footer>
+    </div>
+  )
+}
 
 export default function App() {
   const [authLoading, setAuthLoading] = useState(true)
@@ -38,8 +87,8 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 p-6 max-w-6xl mx-auto">
-        <SkeletonCardGrid />
+      <div className="min-h-screen bg-swiss-grid p-6 max-w-[1440px] mx-auto">
+        <SkeletonWorkspace />
       </div>
     )
   }
@@ -48,49 +97,5 @@ export default function App() {
     return <VendorLoginView onAuthenticated={setVendorUser} />
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#026AA7] shrink-0" aria-hidden="true" />
-            <div>
-              <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                PortalVendor : Pusat Kendali Web ISP
-              </h1>
-              <p className="text-xs text-slate-600">
-                Manajemen direktori web ISP, catatan maintenance server, dan hak akses fitur
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between sm:justify-end gap-3">
-            <div className="text-left sm:text-right">
-              <div className="text-sm font-semibold text-slate-900">{vendorUser.nama_lengkap}</div>
-              <div className="text-xs font-mono text-slate-500">{vendorUser.username}</div>
-            </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" aria-hidden="true" />
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-        <TenantsView />
-      </main>
-
-      <footer className="bg-white border-t border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-slate-600">
-          <span>PT Edtekno Inovasi Indonesia (PortalVendor Tahap 1)</span>
-          <span className="font-mono tabular-nums">API :9000 &middot; UI :5175 &middot; Signer Ed25519</span>
-        </div>
-      </footer>
-    </div>
-  )
+  return <AuthenticatedShell vendorUser={vendorUser} onLogout={handleLogout} />
 }
