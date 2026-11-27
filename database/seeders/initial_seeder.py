@@ -1,6 +1,7 @@
 """Database seeder idempoten untuk Super Admin Vendor dan tenant awal PT Tekno Indo Jaya."""
 import logging
 import secrets
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -98,8 +99,6 @@ def seed_initial_tenant(db: Session) -> TenantISP:
         status_langganan="ACTIVE",
         url_portalnoc="https://portal.teknoindo.net/",
         url_portalpelanggan="https://portal.teknoindo.net/portal/",
-        warna_primer="#026AA7",
-        warna_aksen="#0EA5E9",
         token_sync_hash=token_hash,
         token_sync_prefix=token_prefix,
         deskripsi="Tenant produksi referensi dengan PortalNOC (TeknoGuard) dan PortalPelanggan (MyTekno).",
@@ -157,10 +156,27 @@ def seed_initial_tenant(db: Session) -> TenantISP:
     return tenant
 
 
+def _drop_legacy_theme_columns() -> None:
+    """Menghapus kolom warna lama bila DB MySQL sudah terlanjur dibuat sebelum Contract v1.3."""
+    inspector = inspect(engine)
+    if not inspector.has_table("tenant_isp"):
+        return
+    cols = {c["name"] for c in inspector.get_columns("tenant_isp")}
+    drop_statements = {
+        "warna_primer": "ALTER TABLE tenant_isp DROP COLUMN warna_primer",
+        "warna_aksen": "ALTER TABLE tenant_isp DROP COLUMN warna_aksen",
+    }
+    with engine.begin() as conn:
+        for col_name, ddl in drop_statements.items():
+            if col_name in cols:
+                conn.execute(text(ddl))
+
+
 def run_seeders(db: Session | None = None) -> None:
     if db is None:
         ensure_mysql_database_exists()
     Base.metadata.create_all(bind=engine)
+    _drop_legacy_theme_columns()
     own_session = db is None
     session = db or SessionLocal()
     try:

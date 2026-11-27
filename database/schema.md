@@ -31,8 +31,6 @@ erDiagram
         varchar status_langganan
         varchar url_portalnoc
         varchar url_portalpelanggan
-        varchar warna_primer
-        varchar warna_aksen
         varchar token_sync_hash
         varchar token_sync_prefix
         text deskripsi

@@ -57,10 +57,6 @@ class PolicyService:
                     "features": features["portalpelanggan"],
                 },
             },
-            "theme": {
-                "primary_color": tenant.warna_primer,
-                "accent_color": tenant.warna_aksen,
-            },
             "allow_local_logo_override": True,
             "key_id": settings.ED25519_KEY_ID,
             "version": next_version,
@@ -106,7 +102,7 @@ class PolicyService:
             raise PermissionError("Token sinkronisasi tenant tidak valid.")
 
         latest = TenantRepository.get_latest_policy(db, tenant.id_tenant)
-        if latest and isinstance(latest.payload_json, dict):
+        if latest and isinstance(latest.payload_json, dict) and "theme" not in latest.payload_json:
             return latest.payload_json
 
         try:
@@ -137,13 +133,18 @@ class PolicyService:
         if not tenant:
             return None
         latest = TenantRepository.get_latest_policy(db, tenant.id_tenant)
-        if not latest:
+        needs_reissue = (
+            not latest
+            or not isinstance(latest.payload_json, dict)
+            or "theme" in latest.payload_json
+        )
+        if needs_reissue:
             try:
                 signed_payload = PolicyService.issue_signed_policy(
                     db,
                     tenant,
                     aksi="POLICY_PREVIEW_INIT",
-                    ringkasan="Inisialisasi signed policy untuk pratinjau.",
+                    ringkasan="Inisialisasi signed policy tanpa field tema.",
                 )
                 db.commit()
             except Exception:

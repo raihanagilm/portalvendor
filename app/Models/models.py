@@ -75,8 +75,6 @@ class TenantISP(Base):
     status_langganan = Column(String(24), nullable=False, default="ACTIVE", index=True)
     url_portalnoc = Column(String(255), nullable=True)
     url_portalpelanggan = Column(String(255), nullable=True)
-    warna_primer = Column(String(16), nullable=False, default="#026AA7")
-    warna_aksen = Column(String(16), nullable=False, default="#0EA5E9")
     token_sync_hash = Column(String(128), nullable=False)
     token_sync_prefix = Column(String(24), nullable=False)
     deskripsi = Column(Text, nullable=True)

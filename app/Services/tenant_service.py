@@ -56,8 +56,6 @@ class TenantService:
                 status_langganan=payload.status_langganan,
                 url_portalnoc=payload.url_portalnoc,
                 url_portalpelanggan=payload.url_portalpelanggan,
-                warna_primer=payload.warna_primer,
-                warna_aksen=payload.warna_aksen,
                 token_sync_hash=token_hash,
                 token_sync_prefix=token_prefix,
                 deskripsi=payload.deskripsi,
@@ -113,7 +111,7 @@ class TenantService:
         try:
             simple_fields = (
                 "kode_urutan", "nama_isp", "paket_langganan", "status_langganan",
-                "url_portalnoc", "url_portalpelanggan", "warna_primer", "warna_aksen",
+                "url_portalnoc", "url_portalpelanggan",
                 "deskripsi", "kontak_pic",
             )
             changed = []
@@ -163,12 +161,6 @@ class TenantService:
             if payload.status_langganan and payload.status_langganan != tenant.status_langganan:
                 changes.append(f"status:{tenant.status_langganan}->{payload.status_langganan}")
                 tenant.status_langganan = payload.status_langganan
-            if payload.warna_primer and payload.warna_primer != tenant.warna_primer:
-                changes.append(f"warna_primer:{payload.warna_primer}")
-                tenant.warna_primer = payload.warna_primer
-            if payload.warna_aksen and payload.warna_aksen != tenant.warna_aksen:
-                changes.append(f"warna_aksen:{payload.warna_aksen}")
-                tenant.warna_aksen = payload.warna_aksen
 
             existing_map = {(f.produk, f.kode_fitur): f for f in tenant.fitur_list}
             reserved_ftr: set[str] = set()

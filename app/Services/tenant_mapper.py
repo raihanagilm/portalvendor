@@ -36,8 +36,6 @@ def serialize_tenant(tenant: TenantISP) -> Dict[str, Any]:
         "status_langganan": tenant.status_langganan,
         "url_portalnoc": tenant.url_portalnoc,
         "url_portalpelanggan": tenant.url_portalpelanggan,
-        "warna_primer": tenant.warna_primer,
-        "warna_aksen": tenant.warna_aksen,
         "token_sync_prefix": tenant.token_sync_prefix,
         "deskripsi": tenant.deskripsi,
         "kontak_pic": tenant.kontak_pic,

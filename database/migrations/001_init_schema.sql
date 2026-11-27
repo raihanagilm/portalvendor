@@ -20,8 +20,6 @@ CREATE TABLE IF NOT EXISTS tenant_isp (
     status_langganan VARCHAR(24) NOT NULL DEFAULT 'ACTIVE',
     url_portalnoc VARCHAR(255) NULL,
     url_portalpelanggan VARCHAR(255) NULL,
-    warna_primer VARCHAR(16) NOT NULL DEFAULT '#026AA7',
-    warna_aksen VARCHAR(16) NOT NULL DEFAULT '#0EA5E9',
     token_sync_hash VARCHAR(128) NOT NULL,
     token_sync_prefix VARCHAR(24) NOT NULL,
     deskripsi TEXT NULL,

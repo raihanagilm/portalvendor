@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field, field_validator
 from database.seeders.initial_seeder import CANONICAL_FEATURES
 
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,62}$")
-_HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
 def _clean_http_url(value: Optional[str]) -> Optional[str]:
@@ -62,8 +61,6 @@ class TenantCreateRequest(BaseModel):
     status_langganan: str = Field(default="ACTIVE", pattern="^(ACTIVE|TRIAL|SUSPENDED)$")
     url_portalnoc: Optional[str] = Field(default=None, max_length=255)
     url_portalpelanggan: Optional[str] = Field(default=None, max_length=255)
-    warna_primer: str = Field(default="#026AA7")
-    warna_aksen: str = Field(default="#0EA5E9")
     deskripsi: Optional[str] = Field(default=None, max_length=1000)
     kontak_pic: Optional[str] = Field(default=None, max_length=120)
     deployments: list[DeploymentInput] = Field(default_factory=list)
@@ -81,14 +78,6 @@ class TenantCreateRequest(BaseModel):
     def validate_urls(cls, v: Optional[str]) -> Optional[str]:
         return _clean_http_url(v)
 
-    @field_validator("warna_primer", "warna_aksen")
-    @classmethod
-    def validate_hex(cls, v: str) -> str:
-        val = v.strip()
-        if not _HEX_RE.match(val):
-            raise ValueError("Warna harus berformat hex #RRGGBB.")
-        return val.upper()
-
 
 class TenantUpdateRequest(BaseModel):
     kode_urutan: Optional[str] = Field(default=None, min_length=2, max_length=32)
@@ -97,8 +86,6 @@ class TenantUpdateRequest(BaseModel):
     status_langganan: Optional[str] = Field(default=None, pattern="^(ACTIVE|TRIAL|SUSPENDED)$")
     url_portalnoc: Optional[str] = Field(default=None, max_length=255)
     url_portalpelanggan: Optional[str] = Field(default=None, max_length=255)
-    warna_primer: Optional[str] = None
-    warna_aksen: Optional[str] = None
     deskripsi: Optional[str] = Field(default=None, max_length=1000)
     kontak_pic: Optional[str] = Field(default=None, max_length=120)
     deployments: Optional[list[DeploymentInput]] = None
@@ -108,23 +95,11 @@ class TenantUpdateRequest(BaseModel):
     def validate_urls(cls, v: Optional[str]) -> Optional[str]:
         return _clean_http_url(v)
 
-    @field_validator("warna_primer", "warna_aksen")
-    @classmethod
-    def validate_hex(cls, v: Optional[str]) -> Optional[str]:
-        if v is None:
-            return None
-        val = v.strip()
-        if not _HEX_RE.match(val):
-            raise ValueError("Warna harus berformat hex #RRGGBB.")
-        return val.upper()
-
 
 class FeatureMatrixUpdateRequest(BaseModel):
     portalnoc: Dict[str, bool] = Field(default_factory=dict)
     portalpelanggan: Dict[str, bool] = Field(default_factory=dict)
     status_langganan: Optional[str] = Field(default=None, pattern="^(ACTIVE|TRIAL|SUSPENDED)$")
-    warna_primer: Optional[str] = None
-    warna_aksen: Optional[str] = None
 
     @field_validator("portalnoc")
     @classmethod
@@ -143,13 +118,3 @@ class FeatureMatrixUpdateRequest(BaseModel):
         if unknown:
             raise ValueError(f"Feature key portalpelanggan tidak dikenal: {', '.join(sorted(unknown))}")
         return v
-
-    @field_validator("warna_primer", "warna_aksen")
-    @classmethod
-    def validate_hex(cls, v: Optional[str]) -> Optional[str]:
-        if v is None:
-            return None
-        val = v.strip()
-        if not _HEX_RE.match(val):
-            raise ValueError("Warna harus berformat hex #RRGGBB.")
-        return val.upper()

@@ -124,8 +124,6 @@ def test_tenant_crud_deployments_feature_toggle_and_signed_policy_sync(api_clien
             "status_langganan": "ACTIVE",
             "url_portalnoc": "https://noc.nusantarafiber.id/",
             "url_portalpelanggan": "https://my.nusantarafiber.id/",
-            "warna_primer": "#026AA7",
-            "warna_aksen": "#0EA5E9",
             "deskripsi": "ISP uji integrasi",
             "deployments": [
                 {
@@ -143,6 +141,8 @@ def test_tenant_crud_deployments_feature_toggle_and_signed_policy_sync(api_clien
     )
     assert create_res.status_code == 201
     created = create_res.json()["tenant"]
+    assert "warna_primer" not in created
+    assert "warna_aksen" not in created
     sync_token = created["issued_sync_token"]
     assert sync_token.startswith("pv_sync_")
     assert created["deployments"][0]["ssh_command"] == "ssh deploy@103.10.20.30 -p 2222"
@@ -173,7 +173,8 @@ def test_tenant_crud_deployments_feature_toggle_and_signed_policy_sync(api_clien
     )
     assert sync_res.status_code == 200
     synced_policy = sync_res.json()
-
+    assert synced_policy["status"] == "active"
+    assert "theme" not in synced_policy
     pub_res = api_client.get("/api/v1/public-key")
     assert pub_res.status_code == 200
     pub_pem = pub_res.json()["public_key_pem"]
