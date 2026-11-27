@@ -1,6 +1,6 @@
 # ECOSYSTEM_SYNC.md : Kontrak Induk & Sinkronisasi Ekosistem 3-Repo
 
-> **Master Source of Truth:** `portalvendor/ECOSYSTEM_SYNC.md` (`Contract Version: v1.1` | Diperbarui: `2026-11-26`)
+> **Master Source of Truth:** `portalvendor/ECOSYSTEM_SYNC.md` (`Contract Version: v1.3` | Diperbarui: `2026-11-27`)
 >
 > Berkas ini wajib dipertahankan **identik** di ketiga repositori berikut agar perubahan di satu tempat langsung terpantau di semua repo:
 > 1. **`portalvendor`**: `d:\databaru\Magang\portalvendor\ECOSYSTEM_SYNC.md` (`https://github.com/raihanagilm/portalvendor`)
@@ -20,45 +20,42 @@ Karena `portalvendor`, `portalnoc`, dan `portalpelanggan` adalah tiga repositori
 
 ## 2. Peta Repositori, Peran & Isolasi Blok Port
 
-| Repositori | Peran dalam Ekosistem | Port Backend | Port Frontend Dev | Database (`.env`) | Keterangan |
+| Repositori | Peran dalam Ekosistem | Port Backend | Port Frontend Dev | Database (`.env`) | Tanggung Jawab Utama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`portalvendor`** | **Control Plane (Vendor Only)** | **`9000`** *(FastAPI)* | **`5175`** *(Vite React)* | `portalvendor` *(MySQL Laragon :3306)* | Blok port terpisah jauh dari Data Plane. |
-| **`portalnoc`** | **Data Plane Admin NOC** | `7890` *(FastAPI)* | `7891` *(Vite React)* | `edteknoguard` *(MySQL :3306 / :33070)* | Template/deployment NOC per ISP (driver modem & VPN terisolasi). |
-| **`portalpelanggan`** | **Data Plane Customer Portal** | `8001` *(FastAPI)* | `7891` *(Vite React)* | `edteknoguard` *(MySQL :3306 / :33070)* | Template/deployment portal pelanggan mandiri per ISP. |
+| **`portalvendor`** | **Control Plane (Vendor Only)** | **`9000`** *(FastAPI)* | **`5175`** *(Vite React)* | `portalvendor` *(MySQL Laragon :3306)* | Direktori semua web ISP, catatan maintenance VPS/Repo/SSH, serta kontrol status `ACTIVE`/`TRIAL`/`SUSPENDED` & paket via `Ed25519`. |
+| **`portalnoc`** | **Data Plane Admin NOC** | `7890` *(FastAPI)* | `7891` *(Vite React)* | `edteknoguard` *(MySQL :3306 / :33070)* | Aplikasi Admin NOC ISP, driver modem & VPN terisolasi, upload Logo/Nama lokal Admin ISP, + **Gerbang Terpisah Vendor Super Admin (`/vendor-admin`)** untuk ON/OFF 8 fitur NOC & Tema Warna. |
+| **`portalpelanggan`** | **Data Plane Customer Portal** | `8001` *(FastAPI)* | `7891` *(Vite React)* | `edteknoguard` *(MySQL :3306 / :33070)* | Portal layanan mandiri pelanggan ISP + **Gerbang Terpisah Vendor Super Admin (`/portal/vendor-admin`)** untuk ON/OFF 8 fitur Portal Pelanggan & Tema Warna. |
 
 ---
 
-## 3. Spesifikasi Disepakati untuk `portalvendor` (Tahap 1)
+## 3. Spesifikasi `portalvendor` (Tahap 1 : Grid Kartu Tanpa Sidebar + Detail Terpusat + Wizard 3-Langkah)
 
-1. **Gerbang Akses:** Wajib **Login Super Admin Vendor** di paling depan sebelum melihat daftar semua web ISP, info maintenance server, dan pengaturan fitur.
-2. **Arah Visual UI:** **Light Mode bersih** (kartu putih, border tipis `slate-200`, token semantic, standar `antislop` diterapkan selama proses pengerjaan).
-3. **Tata Letak Pusat Kendali Semua Web ISP (1 Kartu per Tenant ISP):**
-   - Identitas & Status (`01. ISP-001`, nama ISP, status `ACTIVE` / `TRIAL` / `SUSPENDED`, masa aktif).
-   - Tautan langsung ke aplikasi web ISP (`Buka NOC` misalnya `https://portal.teknoindo.net/` dan `Buka Portal` misalnya `https://portal.teknoindo.net/portal/`).
-   - **Catatan Maintenance & Deployment** per web (`portalnoc` & `portalpelanggan`):
-     - URL Repo Git & Branch (`repo_url`, `branch_name`)
-     - Host/IP atau label VPS (`vps_host`)
-     - User & Port SSH untuk perintah cepat copy-paste (`ssh_user`, `ssh_port`)
-     - Path folder aplikasi di VPS (`vps_folder_path`)
-     - Catatan teknis khusus ISP (perbedaan modem/VPN)
-     - **Batasan Keamanan Mutlak:** Password SSH dan *private key* SSH dilarang disimpan di database/UI `portalvendor`.
-   - Tombol **Kelola Fitur** untuk mengatur sakelar fitur `ON/OFF`, warna tema (`primary_color`, `accent_color`), dan menerbitkan *Signed Policy* `Ed25519`.
+1. **Gerbang Akses:** Wajib **Login Super Admin Vendor** di paling depan sebelum melihat daftar semua web ISP, catatan maintenance server, dan status lisensi.
+2. **Arah Visual UI:** **Light Mode Gabungan 1B** tanpa sidebar (kanvas dot-grid `#F8FAFC`, header & kartu berbingkai `portal.edteknoinovasi.com`, aksen `#026AA7`, halaman Detail terpusat bergaya `D:\UI_Panduan\UI3\mosaic-lite`, serta in-page wizard 3-langkah tanpa popup; **ZERO teks di dalam kotak/pill/card berwarna**).
+3. **Tata Letak Pusat Kendali Semua Web ISP (Tanpa Sakelar 16 Sub-Fitur & Tanpa Tema Warna):**
+   - **Kartu Grid Halaman Utama (`1 Kartu = 1 Tenant ISP`):** Kode urut polos (`01. ISP-001`), nama ISP, status `ACTIVE` / `TRIAL` / `SUSPENDED`, paket, tautan cepat web `PortalNOC` & `PortalPelanggan`, pratinjau SSH, serta tombol `[ NOC ]`, `[ PORTAL ]`, `[ DETAIL ]`.
+   - **Halaman Detail Tenant:** Ringkasan web launcher penuh (`Buka PortalNOC`, `Buka PortalPelanggan`), deskripsi/PIC, **Catatan Maintenance & Deployment** per produk (`repo_url`, `branch_name`, `vps_host`, `ssh_user`, `ssh_port`, `vps_folder_path`, `catatan_maintenance`, dan tombol `Salin SSH` satu klik), serta kontrol **Status Langganan (`ACTIVE` / `TRIAL` / `SUSPENDED`)** + rotasi sync token yang menerbitkan *Signed License Policy* `Ed25519`.
+   - **Batasan Keamanan Mutlak:** Password SSH dan *private key* SSH dilarang disimpan di database/UI `portalvendor`.
 4. **Skema Database `portalvendor` (Bahasa Indonesia, 3NF, Structured Primary Key):**
    - `pengguna_vendor` (`id_pengguna` prefix `vndYYYYMMDDxxxx`)
-   - `tenant_isp` (`id_tenant` prefix `ispYYYYMMDDxxxx`)
+   - `tenant_isp` (`id_tenant` prefix `ispYYYYMMDDxxxx`, tanpa kolom warna tema)
    - `deployment_tenant` (`id_deployment` prefix `depYYYYMMDDxxxx`, FK ke `tenant_isp`, per produk `portalnoc` / `portalpelanggan`)
-   - `fitur_tenant` (`id_fitur` prefix `ftrYYYYMMDDxxxx`, FK ke `tenant_isp`)
+   - `fitur_tenant` (`id_fitur` prefix `ftrYYYYMMDDxxxx`, disimpan sebagai baseline skema API kompatibel)
    - `kebijakan_tenant` (`id_kebijakan` prefix `polYYYYMMDDxxxx`, FK ke `tenant_isp`)
    - `log_audit_kebijakan` (`id_audit` prefix `audYYYYMMDDxxxx`, FK ke `tenant_isp` & `pengguna_vendor`)
 
 ---
 
-## 4. Kontrak *Signed Policy* & Feature Keys Kanonis (`Ed25519`)
+## 4. Kontrak *Signed License Sync* (`Ed25519`) & Pembagian Kontrol Fitur + Tema Warna
 
+### 4.1 Sinkronisasi Status & Lisensi dari `portalvendor`
 - **Endpoint Control Plane:** `GET /api/v1/tenants/{tenant_id}/policy` (dilindungi `Authorization: Bearer <tenant_sync_token>`).
-- **Penandatanganan:** Private Key `Ed25519` hanya berada di `portalvendor`; `portalnoc` dan `portalpelanggan` memverifikasi payload memakai Public Key `Ed25519` (diidentifikasi lewat `key_id`) dengan *grace period cache* (`expires_at`, default 24 jam).
+- **Kewenangan `portalvendor`:** Mengontrol **status langganan (`active` / `trial` / `suspended`)** dan status aktivasi produk (`products.portalnoc.enabled` & `products.portalpelanggan.enabled`) yang ditandatangani `Ed25519` (`key_id`, `expires_at` default 24 jam). Jika tenant di-`SUSPENDED` dari `portalvendor`, instance `portalnoc` dan `portalpelanggan` otomatis mengunci akses API (`HTTP 403`) dari jarak jauh. Pengaturan **Tema Warna (`primary_color`, `accent_color`)** tidak disimpan di `portalvendor` maupun di payload lisensi ini.
 
-### 4.1 Daftar Feature Keys `portalnoc`
+### 4.2 Pengaturan Sakelar Fitur ON/OFF & Tema Warna di Gerbang Khusus Vendor dalam `portalnoc` & `portalpelanggan`
+Pengaturan 8 modul fitur per aplikasi maupun **Tema Warna (`Warna Primer` & `Warna Aksen`)** **tidak ditaruh di halaman `portalvendor`**, melainkan ditempatkan di **route/gerbang login terpisah khusus Super Admin Vendor** di dalam masing-masing website Data Plane (`/vendor-admin` di `portalnoc` dan `/portal/vendor-admin` di `portalpelanggan`, terkunci kredensial Vendor `.env`, terpisah total dari login Admin ISP dan Pelanggan agar klien tidak bisa mengubah hak akses fitur berbayar maupun tema Vendor sendiri):
+
+#### Daftar Feature Keys di dalam `portalnoc` (Gerbang Vendor Internal `/vendor-admin`)
 | Feature Key | Target Backend (`portalnoc/routes/api.py`) | Target Frontend (`Navigation.jsx` / `App.jsx`) |
 | :--- | :--- | :--- |
 | `monitoring_ont` | `monitoring`, `optical_logs` | Tab `beranda`, `riwayat` |
@@ -70,9 +67,7 @@ Karena `portalvendor`, `portalnoc`, dan `portalpelanggan` adalah tiga repositori
 | `customer_logs` | `activity_logs` | Tab `log` |
 | `push_notifications` | `notifications` | Lonceng & push notification |
 
-*(Modul inti seperti `auth`, `dashboard` dasar, `customers` dasar, `users`, dan `settings` logo lokal tetap tersedia selama status tenant `ACTIVE` atau `TRIAL`.)*
-
-### 4.2 Daftar Feature Keys `portalpelanggan`
+#### Daftar Feature Keys di dalam `portalpelanggan` (Gerbang Vendor Internal `/portal/vendor-admin`)
 | Feature Key | Target Backend (`app/portal/api_router.py`) | Target Frontend (`PortalNavigation.jsx` / `PortalCustomerApp.jsx`) |
 | :--- | :--- | :--- |
 | `dashboard_ont` | `dashboard` | Tab `beranda` |
@@ -84,29 +79,33 @@ Karena `portalvendor`, `portalnoc`, dan `portalpelanggan` adalah tiga repositori
 | `tickets` | `tickets` | Tab `kendala` |
 | `gps_lock` | `auth` / `profile` (sinkronisasi GPS otomatis) | Auto-lock koordinat rumah |
 
+*(Admin ISP biasa di `portalnoc` tetap hanya dapat mengubah **Logo & Nama Brand** lokal mereka di menu `settings`, tanpa akses ke gerbang Vendor maupun daftar feature keys di atas.)*
+
 ---
 
 ## 5. Rencana Tahap Pengerjaan & Daftar Refaktor Fitur Statik (Tahap 2)
 
 ### Tahap 1 : Pembangunan `portalvendor` (Branch `feat/phase1-control-plane`)
-- [x] Inisialisasi struktur modular FastAPI (`:9000`) + MySQL `portalvendor` + seeder `PT Tekno Indo Jaya`.
-- [x] Implementasi generator & signer `Ed25519` + CRUD `tenant_isp`, `deployment_tenant`, `fitur_tenant`, dan `log_audit_kebijakan`.
-- [x] Bangun UI Light Mode React + Vite (`:5175`): Login Vendor, Grid Kartu Web ISP + Catatan Maintenance (`Repo/VPS/SSH/Folder`), dan Drawer Kelola Fitur.
+- [x] Inisialisasi struktur modular FastAPI (`:9000`) + MySQL Laragon `portalvendor` (`127.0.0.1:3306`) + seeder `PT Tekno Indo Jaya`.
+- [x] Implementasi generator & signer `Ed25519` untuk status langganan (`ACTIVE`/`TRIAL`/`SUSPENDED`), paket produk, tema, token sync, dan log audit.
+- [x] Bangun UI Light Mode **Gabungan 1B** (`:5175`): Login Vendor, Grid Kartu Web ISP + Panel Inspector Ringkasan Web & Catatan Maintenance (`Repo/VPS/SSH/Folder` + `Salin SSH`) + Kontrol Status `Active/Suspend` & *Mobile Bottom Sheet*.
 
-### Tahap 2 : Perbaikan Fitur Statik & Integrasi di `portalnoc` dan `portalpelanggan`
-Saat ini di kedua repo Data Plane, daftar menu dan router API masih bersifat **statik (*hardcoded*)** sehingga belum bisa dimatikan/dinyalakan dari `portalvendor`. Pekerjaan perbaikan yang disiapkan di sana:
+### Tahap 2 : Perbaikan Fitur Statik, Gerbang Vendor Internal & Sync Lisensi di `portalnoc` & `portalpelanggan`
+Saat ini di kedua repo Data Plane, daftar menu dan router API masih bersifat **statik (*hardcoded*)** sehingga belum bisa diatur ON/OFF. Pekerjaan di Tahap 2 meliputi:
 
 - **Daftar Tugas di `portalnoc`:**
-  - [ ] Buat `app/core/feature_guard.py` untuk mengambil, memverifikasi tanda tangan `Ed25519`, dan men-cache policy dari `portalvendor` (mengembalikan `HTTP 403` jika fitur `false` atau tenant `suspended`).
+  - [ ] Buat `app/core/feature_guard.py` untuk sinkronisasi status langganan `ACTIVE/SUSPENDED` dari `portalvendor` (`Ed25519`), sekaligus membaca toggle 8 fitur & **Tema Warna** lokal dari konfigurasi terproteksi (mengembalikan `HTTP 403` jika fitur `false` atau tenant `suspended`).
+  - [ ] Buat **route/gerbang login terpisah khusus Vendor Super Admin (`/vendor-admin`)** (terkunci kredensial Vendor `.env`) untuk menyalakan/mematikan 8 modul `portalnoc` **serta mengatur Tema Warna web**.
   - [ ] Pasang dependency `require_feature("<key>")` pada router di `routes/api.py` dan `app/modules/*/routes.py`.
   - [ ] Tambahkan endpoint konfigurasi lokal (`GET /api/config/branding`) serta fitur upload **Logo & Nama Brand** lokal untuk Admin ISP di modul `settings`.
-  - [ ] Refaktor `frontend/src/components/layout/Navigation.jsx` (`menuSections` yang saat ini `visible` statis, logo `/tekno-indo-logo.png`, nama `TeknoGuard`, dan warna hardcoded `#0B2545`) serta `frontend/src/App.jsx` agar dinamis mengikuti `features`, `theme`, dan `logo_url`.
+  - [ ] Refaktor `frontend/src/components/layout/Navigation.jsx` (`menuSections` statis, logo `/tekno-indo-logo.png`, nama `TeknoGuard`, dan warna `#0B2545`) serta `frontend/src/App.jsx` agar dinamis mengikuti status fitur, tema Vendor lokal, dan logo lokal.
 
 - **Daftar Tugas di `portalpelanggan`:**
-  - [ ] Buat `app/portal/core/feature_guard.py` untuk verifikasi `Ed25519` policy & `require_feature("<key>")`.
+  - [ ] Buat `app/portal/core/feature_guard.py` untuk sinkronisasi status `ACTIVE/SUSPENDED` dari `portalvendor` (`Ed25519`) + validasi toggle 8 fitur & **Tema Warna** lokal.
+  - [ ] Buat **route/gerbang login terpisah khusus Vendor Super Admin (`/portal/vendor-admin`)** (terkunci kredensial Vendor `.env`) untuk menyalakan/mematikan 8 modul `portalpelanggan` **serta mengatur Tema Warna web**.
   - [ ] Pasang guard pada router di `app/portal/api_router.py` dan `app/portal/modules/*/routes.py`.
-  - [ ] Tambahkan endpoint publik `GET /portal/api/config/branding` (menggabungkan `features` + `theme` dari `portalvendor` dengan `logo_url` + `brand_name` lokal).
-  - [ ] Refaktor `src/portal/components/layout/PortalNavigation.jsx` (`PortalBottomNav` yang masih `grid-cols-5` statis dan `PortalNavbar` yang hardcode `TeknoCust` / `blue-600`) serta `src/portal/PortalCustomerApp.jsx` agar merender tab dan tema warna secara dinamis.
+  - [ ] Tambahkan endpoint publik `GET /portal/api/config/branding` (menggabungkan toggle fitur aktif + tema Vendor lokal dengan `logo_url` + `brand_name` lokal).
+  - [ ] Refaktor `src/portal/components/layout/PortalNavigation.jsx` (`PortalBottomNav` `grid-cols-5` statis & `TeknoCust`) serta `src/portal/PortalCustomerApp.jsx` agar merender tab dan tema warna secara dinamis.
 
 ### Tahap 3 : Verifikasi End-to-End 3 Repo
-- [ ] Uji toggle fitur ON/OFF dari `portalvendor` (`:5175`) hingga menu tersembunyi dan endpoint API mengembalikan `HTTP 403` di `portalnoc` (`:7890`) dan `portalpelanggan` (`:8001`), tanpa mengubah instance produksi `portal.teknoindo.net`.
+- [ ] Uji toggle status `ACTIVE`/`SUSPENDED` dari `portalvendor` (`:5175`) dan sakelar ON/OFF 8 fitur + **Tema Warna** dari gerbang Vendor internal `portalnoc` (`:7890/vendor-admin`) & `portalpelanggan` (`:8001/portal/vendor-admin`), tanpa menyentuh instance produksi `portal.teknoindo.net`.

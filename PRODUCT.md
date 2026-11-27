@@ -1,20 +1,16 @@
-# PRODUCT.md — PortalVendor
+# PRODUCT.md : PortalVendor
 
 ## 1. Product Identity & Mission
-- **Product Name:** PortalVendor (Multi-Tenant SaaS Control Plane)
-- **Domain:** Manajemen komersial white-label untuk penjualan terpisah produk **TeknoGuard (`portalnoc`)** dan **MyTekno (`portalpelanggan`)** ke berbagai klien ISP.
-- **Core Mission:** Memberikan kendali terpusat bagi vendor untuk mengelola klien ISP (tenant), paket fitur (hidup/mati fitur per modul), skema warna/tema, dan status langganan secara aman meskipun backend masing-masing ISP berjalan terpisah.
+- **Product Name:** PortalVendor (Multi-Tenant ISP Directory & License Control Plane)
+- **Domain:** Pusat kendali direktori semua aplikasi klien **TeknoGuard (`portalnoc`)** dan **MyTekno (`portalpelanggan`)**, catatan server deployment, serta status lisensi `ACTIVE` / `TRIAL` / `SUSPENDED` lintas ISP.
+- **Core Mission:** Memberikan satu gerbang aman bagi Vendor untuk membuka cepat semua web ISP klien, menyalin catatan akses maintenance server (Repo/VPS/SSH/Folder), dan mengaktifkan atau menangguhkan layanan klien dari jarak jauh secara kriptografis (`Ed25519`), sementara pengaturan sakelar ON/OFF 16 sub-fitur modul serta tema warna dikelola di gerbang Vendor internal (`/vendor-admin`) pada masing-masing website ISP.
 
 ## 2. Target User & Surface Mode
-- **Platform Owner / Vendor Super Admin:** Satu-satunya peran yang masuk ke dashboard PortalVendor (wajib login di gerbang paling depan sebelum melihat direktori web ISP maupun mengatur fitur).
-- **Surface Mode & Visual Direction:** `Operate` dengan **Light Mode bersih** (kartu putih, border tipis `slate-200`, ringkas, fokus pada direktori web ISP, catatan maintenance server, status lisensi, matriks fitur, dan audit penerbitan policy).
+- **Platform Owner / Vendor Super Admin:** Satu-satunya peran yang masuk ke dashboard PortalVendor (wajib login di gerbang paling depan sebelum melihat direktori web ISP maupun catatan server).
+- **Surface Mode & Visual Direction:** `Operate` dengan **Light Mode Gabungan 1B** tanpa sidebar (kanvas dot-grid `#F8FAFC`, header & kartu berbingkai `portal.edteknoinovasi.com`, aksen tunggal `#026AA7`, halaman Detail bergaya `UI3/mosaic-lite`, dan wizard 3-langkah in-page tanpa modal popup).
 
-## 3. Modul Inti yang Direncanakan
-1. **Tenant ISP Registry & Web Launcher:** Pendaftaran klien ISP (`id_tenant`, `slug_tenant`, kode urut, nama ISP, URL `portalnoc` & `portalpelanggan`, status langganan, dan daftar driver modem yang digunakan) dalam tampilan kartu akses cepat.
-2. **Deployment & Maintenance Notes per Web ISP:** Pencatatan metadata operasional untuk setiap aplikasi web ISP (`repo_url`, `branch_name`, `vps_host`, `ssh_user`, `ssh_port`, `vps_folder_path`, serta catatan teknis perbedaan modem/VPN) tanpa menyimpan password atau private key SSH.
-3. **Feature Flag Matrix (Per Produk):**
-   - Kontrol modul **`portalnoc`**: `monitoring_ont`, `mikrotik_sync`, `billing_overview`, `quota_fup`, `tickets`, `multi_office`, `customer_logs`, `push_notifications`.
-   - Kontrol modul **`portalpelanggan`**: `dashboard_ont`, `billing_va`, `quota_fup`, `wifi_management`, `connected_devices`, `speedtest`, `tickets`, `gps_lock`.
-4. **Theme & White-Label Policy:** Konfigurasi warna primer, aksen, dan mode tampilan bawaan per tenant (sementara upload **Logo & Nama Brand** dikelola oleh Admin ISP di instance lokalnya).
-5. **Signed Policy & License Issuer (`Ed25519`):** Endpoint sync + generator token/JSON bertanda tangan kriptografis untuk dibaca instance `portalnoc` dan `portalpelanggan`.
-6. **Vendor Audit Log:** Pencatatan perubahan paket fitur, suspensi tenant, dan rotasi kunci penandatangan.
+## 3. Modul Inti PortalVendor
+1. **Tenant ISP Registry & Web Launcher:** Pendaftaran klien ISP (`id_tenant`, `slug_tenant`, kode urut, nama ISP, URL `portalnoc` & `portalpelanggan`, paket, PIC) dalam tampilan kartu akses cepat + halaman detail terpusat.
+2. **Deployment & Maintenance Notes per Web ISP:** Pencatatan metadata operasional untuk setiap aplikasi web ISP (`repo_url`, `branch_name`, `vps_host`, `ssh_user`, `ssh_port`, `vps_folder_path`, tombol `Salin SSH`, serta catatan teknis perbedaan modem/VPN) tanpa menyimpan password atau private key SSH.
+3. **Subscription Status & Remote License Issuer (`Ed25519`):** Kontrol status langganan (`ACTIVE` / `TRIAL` / `SUSPENDED`), paket produk, sync token, dan penerbitan JSON lisensi bertanda tangan `Ed25519` untuk dibaca instance `portalnoc` dan `portalpelanggan`.
+4. **Vendor Audit Log:** Pencatatan perubahan status langganan, metadata server, dan rotasi kunci/token sinkronisasi.
